@@ -1,0 +1,16 @@
+{
+  "uuid": "dock-dodger@shovelcheco2.github.io",
+  "name": "Dock Dodger",
+  "description": "Ajusta janelas que abrem atrás do dock ou fora da tela para caberem na área útil.",
+  "url": "https://github.com/shovelcheco2/dock-dodger",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+  ],
+  "version": 1,
+  "version-name": "1.0.0"
+}
