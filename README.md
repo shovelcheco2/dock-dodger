@@ -6,6 +6,12 @@
 
 Extensão do GNOME que impede janelas novas de abrirem atrás do dock ou fora da tela.
 
+- Janela nova que não cabe na tela é reduzida e movida para a área útil
+- Move o mínimo necessário e só reduz quando precisa
+- Confere de novo logo depois de abrir, para apps que mudam de tamanho
+- Não mexe em janelas maximizadas, em tela cheia ou que você arrastou
+- Funciona com o dock sempre visível do Ubuntu
+
 ## O problema
 
 Alguns apps abrem com o tamanho ou a posição da última vez, ou com um tamanho
