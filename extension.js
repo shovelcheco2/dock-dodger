@@ -9,11 +9,17 @@ export default class DockDodger extends Extension {
         this._timeouts = new Set();
         this._pending = new Map();
         this._createdId = global.display.connect('window-created', (_d, win) => this._onCreated(win));
+        this._resizedId = global.window_manager.connect('size-change', (_wm, actor) => {
+            if (actor.meta_window.isTiled)
+                this._recheck(() => this._returnToTile(actor.meta_window));
+        });
     }
 
     disable() {
         global.display.disconnect(this._createdId);
         this._createdId = 0;
+        global.window_manager.disconnect(this._resizedId);
+        this._resizedId = 0;
         for (const [actor, id] of this._pending)
             actor.disconnect(id);
         this._pending = null;
@@ -33,16 +39,34 @@ export default class DockDodger extends Extension {
             actor.disconnect(id);
             this._pending.delete(actor);
             this._fit(win);
-            for (const ms of RECHECK_MS) {
-                const t = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
-                    this._timeouts.delete(t);
-                    this._fit(win);
-                    return GLib.SOURCE_REMOVE;
-                });
-                this._timeouts.add(t);
-            }
+            this._recheck(() => this._fit(win));
         });
         this._pending.set(actor, id);
+    }
+
+    _recheck(callback) {
+        for (const ms of RECHECK_MS) {
+            const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+                this._timeouts.delete(id);
+                callback();
+                return GLib.SOURCE_REMOVE;
+            });
+            this._timeouts.add(id);
+        }
+    }
+
+    // Se a janela já tem o tamanho do encaixe, o Mutter a devolve ao lugar antigo
+    // logo depois de o Tiling Assistant movê-la.
+    _returnToTile(win) {
+        if (!win.isTiled || !win.tiledRect || !win.get_compositor_private() || win.minimized || global.display.is_grabbed?.())
+            return;
+
+        // tiledRect não desconta as margens configuradas entre as janelas.
+        const tile = win.tiledRect.addGaps?.(win.get_work_area_current_monitor(), win.get_monitor()) ?? win.tiledRect;
+        const f = win.get_frame_rect();
+        const fits = f.width <= tile.width && f.height <= tile.height;
+        if (fits && (f.x !== tile.x || f.y !== tile.y))
+            win.move_frame(true, tile.x, tile.y);
     }
 
     _isMaximized(win) {

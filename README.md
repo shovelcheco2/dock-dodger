@@ -11,6 +11,7 @@ Extensão do GNOME que impede janelas novas de abrirem atrás do dock ou fora da
 - Confere de novo logo depois de abrir, para apps que mudam de tamanho
 - Não mexe em janelas maximizadas, em tela cheia ou que você arrastou
 - Funciona com o dock sempre visível do Ubuntu
+- Corrige janela que não vai para a metade da tela ao ser encostada na lateral
 
 ## O problema
 
@@ -29,7 +30,12 @@ tocadas.
 A conferência se repete pouco depois da abertura, porque alguns apps, como os
 feitos em Electron, mudam de tamanho logo depois de aparecer.
 
-Ficam de fora:
+No Ubuntu, a divisão da tela é feita pela extensão Tiling Assistant. Quando a
+janela solta já tem o tamanho exato de meia tela, ela é marcada como encostada
+mas não sai do lugar. O Dock Dodger percebe a diferença e a leva para a posição
+certa, respeitando as margens configuradas.
+
+Ficam de fora do ajuste ao abrir:
 
 - janelas maximizadas, em tela cheia ou minimizadas;
 - janelas que o app não deixa mover;
